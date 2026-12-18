@@ -1,0 +1,26 @@
+# Vendor reference clone (its own git history; not this project's code)
+source/
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Android platform tools (large, redistributable Android SDK binaries)
+runtime/platform-tools/
+runtime/platform-tools.zip
+
+# Runtime data: contains password hashes and session state - never commit
+app/data/store.json
+runtime/server.log
+
+# Claude Code's own session data, not part of this project
+.claude/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Backups kept locally while this project was being modified
+*.original

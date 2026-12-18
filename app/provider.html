@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Provider Portal - WS scrcpy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --accent: #7c3aed; --accent-ink: #fff;
+  --navy-900: #0b1f38; --navy-800: #0f2a4a;
+  --grey-50: #f8fafc; --grey-100: #eef1f6; --grey-200: #e3e8ef; --grey-300: #cbd5e1; --grey-500: #64748b; --grey-700: #334155; --grey-900: #0f172a;
+  --success: #16a34a; --success-bg: #f0fdf4; --success-border: #bbf7d0;
+  --danger: #dc2626; --danger-bg: #fef2f2; --danger-border: #fecaca;
+  --bg: var(--grey-50); --card: #fff; --text: var(--grey-900); --sub: var(--grey-500); --border: var(--grey-200); --row-alt: #fafbfd;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,.06); --shadow-md: 0 4px 20px rgba(15,23,42,.08);
+  --font: "Inter", system-ui, "Segoe UI", sans-serif;
+}
+html[data-theme="dark"] {
+  --bg: #0e1524; --card: #182236; --text: #eef1f6; --sub: #93a1b8; --border: #2a3650; --row-alt: #141d30;
+  --success-bg: #0d2318; --success-border: #15432a; --danger-bg: #2d1414; --danger-border: #5c1f1f; --grey-100: #1d2a42;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+
+header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 28px; height: 64px; background: linear-gradient(120deg, var(--navy-900), var(--navy-800));
+  color: #fff; position: sticky; top: 0; z-index: 20; box-shadow: var(--shadow-md);
+}
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; }
+.brand .logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--accent); font-size: 13px; font-weight: 800; }
+header .who { display: flex; align-items: center; gap: 14px; }
+.avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ffffff22; font-size: 12px; font-weight: 700; }
+header .who-text { display: flex; flex-direction: column; line-height: 1.25; }
+header .who-text small { color: #b9c4d9; font-size: 11px; }
+#theme-toggle { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #ffffff40; background: linear-gradient(90deg, #fff 50%, transparent 50%); cursor: pointer; padding: 0; transition: transform .15s; }
+#theme-toggle:hover { transform: scale(1.08); }
+header button#logout { font: 600 13px var(--font); padding: 8px 16px; border-radius: 999px; border: 1px solid #ffffff50; background: transparent; color: #fff; cursor: pointer; transition: background .15s, transform .1s; }
+header button#logout:hover { background: #ffffff22; } header button#logout:active { transform: scale(.96); }
+
+main { max-width: 980px; margin: 0 auto; padding: 32px 24px 72px; }
+.hint { font-size: 13px; color: var(--sub); line-height: 1.6; margin: 0 0 28px; }
+code { background: var(--grey-100); padding: 2px 7px; border-radius: 5px; font-size: 12.5px; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 32px; }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-sm); }
+.stat .n { font-size: 28px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat .l { font-size: 12.5px; color: var(--sub); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+
+section { margin-bottom: 36px; }
+.section-head { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.section-head .ico { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); flex: none; }
+h2 { font-size: 15px; margin: 0; font-weight: 700; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm); transition: box-shadow .2s; }
+.card:hover { box-shadow: var(--shadow-md); }
+
+form { display: flex; flex-wrap: wrap; gap: 10px; }
+label.field { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--grey-700); }
+html[data-theme="dark"] label.field { color: var(--sub); }
+input { flex: 1; min-width: 150px; font: 14px/1.4 var(--font); padding: 11px 13px; border-radius: var(--radius-md); border: 1.5px solid var(--border); background: var(--bg); color: var(--text); transition: border-color .15s, box-shadow .15s; }
+input:hover { border-color: var(--grey-500); }
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+button.primary {
+  font: 700 14px var(--font); padding: 11px 22px; border-radius: var(--radius-md); border: 0; background: var(--accent); color: var(--accent-ink);
+  cursor: pointer; transition: filter .15s, transform .1s, box-shadow .15s; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+}
+button.primary:hover { filter: brightness(1.08); } button.primary:active { transform: scale(.97); }
+button.primary:disabled { cursor: progress; filter: brightness(.9); }
+.spinner { display: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #ffffff55; border-top-color: #fff; animation: spin .7s linear infinite; }
+button.primary:disabled .spinner { display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+p.result { font-size: 13px; min-height: 1.3em; margin: 12px 0 0; font-weight: 600; }
+p.result.ok { color: var(--success); } p.result.err { color: var(--danger); }
+
+.table-wrap { overflow: auto; max-height: 420px; border-radius: var(--radius-md); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+thead th { position: sticky; top: 0; z-index: 1; text-align: left; padding: 10px 12px; background: var(--grey-100); color: var(--grey-700); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid var(--border); }
+html[data-theme="dark"] thead th { color: var(--sub); }
+tbody td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tbody tr:nth-child(even) { background: var(--row-alt); }
+tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+td.num { font-variant-numeric: tabular-nums; }
+td.empty { text-align: center; color: var(--sub); padding: 28px 12px; }
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.badge.owner { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.badge.employee { background: var(--grey-100); color: var(--grey-700); }
+html[data-theme="dark"] .badge.employee { color: var(--sub); }
+.count-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--grey-100); font-size: 12px; font-weight: 700; }
+.skeleton-row td { padding: 14px 12px; }
+.skeleton { height: 12px; border-radius: 4px; background: linear-gradient(90deg, var(--grey-100) 25%, var(--grey-200) 50%, var(--grey-100) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+
+.co-list { display: grid; gap: 12px; }
+.co-empty { text-align: center; color: var(--sub); padding: 28px 12px; }
+.co { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.co-head { display: flex; align-items: center; gap: 14px; padding: 13px 16px; cursor: pointer; background: var(--card); user-select: none; }
+.co-head:hover { background: var(--grey-100); }
+.co-name { font-weight: 700; flex: 1 1 auto; min-width: 0; }
+.co-sub { color: var(--sub); font-size: 12.5px; }
+.co-chevron { transition: transform .18s; color: var(--sub); flex: none; }
+.co[data-open="true"] .co-chevron { transform: rotate(90deg); }
+.co-body { display: none; border-top: 1px solid var(--border); background: var(--row-alt); }
+.co[data-open="true"] .co-body { display: block; }
+.co-user-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 40px; border-top: 1px solid var(--border); font-size: 13.5px; }
+.co-user-row:first-child { border-top: 0; }
+.co-user-row .u-name { flex: 1 1 auto; min-width: 0; }
+.co-empty-users { padding: 12px 16px 12px 40px; color: var(--sub); font-size: 13px; }
+.reset-link { background: none; border: 0; padding: 4px 8px; font: 600 12.5px var(--font); color: var(--accent); cursor: pointer; border-radius: var(--radius-sm); white-space: nowrap; }
+.reset-link:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); text-decoration: underline; }
+.reset-form { display: none; gap: 8px; padding: 10px 16px 12px 40px; border-top: 1px dashed var(--border); background: var(--card); }
+.reset-form.open { display: flex; flex-wrap: wrap; align-items: center; }
+.reset-form input { flex: 1; min-width: 160px; font-size: 13px; padding: 8px 11px; }
+.reset-form button.primary { padding: 8px 16px; font-size: 13px; }
+.reset-form .cancel { background: none; border: 1.5px solid var(--border); color: var(--sub); border-radius: var(--radius-md); padding: 8px 14px; font: 600 13px var(--font); cursor: pointer; }
+.reset-msg { width: 100%; font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+.reset-msg.ok { color: var(--success); } .reset-msg.err { color: var(--danger); }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { *, .skeleton, .spinner { animation: none !important; } }
+@media (max-width: 620px) { header { padding: 0 16px; } .brand span.brand-label { display: none; } main { padding: 20px 14px 56px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">P</span><span class="brand-label">Provider Portal</span></div>
+  <div class="who">
+    <button type="button" id="theme-toggle" aria-label="Toggle dark mode"></button>
+    <div class="avatar" id="who-avatar">?</div>
+    <div class="who-text"><span id="who">...</span><small>Platform provider</small></div>
+    <button id="logout">Logout</button>
+  </div>
+</header>
+<main>
+  <p class="hint">This portal creates companies and their owner logins. A company's owner signs in at
+  <code id="portal-url"></code> to manage their own team and phones &mdash; they never see this page.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="n" id="stat-companies">&ndash;</div><div class="l">Companies</div></div>
+    <div class="stat"><div class="n" id="stat-users">&ndash;</div><div class="l">Total users</div></div>
+    <div class="stat"><div class="n" id="stat-devices">&ndash;</div><div class="l">Claimed devices</div></div>
+  </div>
+
+  <section>
+    <div class="section-head"><span class="ico" aria-hidden="true">&#43;</span><h2>Create a company</h2></div>
+    <div class="card">
+      <form id="create-company">
+        <label class="field">Company name<input name="name" placeholder="Acme Inc." required></label>
+        <label class="field">Owner email<input name="username" type="email" placeholder="owner@company.com" required></label>
+        <label class="field">Owner password<input name="password" type="password" placeholder="8+ characters" minlength="8" required></label>
+        <button class="primary" type="submit"><span class="spinner"></span><span>Create</span></button>
+      </form>
+      <p class="result" id="create-result"></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="ico" aria-hidden="true">&#9733;</span><h2>Companies</h2></div>
+    <div class="card">
+      <p class="hint" style="margin-top:0">Each company's owner and employees are listed under its own row. Passwords are never shown here, or stored anywhere &mdash; only the owner who created an account, or that person themselves, can set its password.</p>
+      <div id="companies"><div class="skeleton" style="height:64px;border-radius:10px"></div></div>
+    </div>
+  </section>
+</main>
+<script>
+const root = document.documentElement;
+const toggle = document.getElementById("theme-toggle");
+const apply = (t) => { root.dataset.theme = t; localStorage.setItem("wsp-theme", t); };
+apply(localStorage.getItem("wsp-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+toggle.onclick = () => apply(root.dataset.theme === "dark" ? "light" : "dark");
+
+const send = async (url, data) => {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data || {}) });
+    if (r.redirected) location.assign("/provider/login");
+    return r.json();
+};
+const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const roleLabel = { owner: "Owner", member: "Employee" };
+
+async function loadCompanies() {
+    const body = document.getElementById("companies");
+    const [{ companies }, { users }] = await Promise.all([send("/api/admin/companies"), send("/api/admin/all-users")]);
+    document.getElementById("stat-companies").textContent = companies.length;
+    document.getElementById("stat-users").textContent = users.length;
+    document.getElementById("stat-devices").textContent = companies.reduce((sum, c) => sum + c.deviceCount, 0);
+
+    const byCompany = new Map(companies.map((c) => [c.name, []]));
+    users.forEach((u) => { if (byCompany.has(u.companyName)) byCompany.get(u.companyName).push(u); });
+
+    if (!companies.length) { body.innerHTML = '<p class="co-empty">No companies yet. Create the first one above.</p>'; return; }
+
+    body.innerHTML = `<div class="co-list">${companies.map((c, i) => {
+        const team = (byCompany.get(c.name) || []).slice().sort((a, b) => (a.role === "owner" ? -1 : 1) - (b.role === "owner" ? -1 : 1));
+        const rows = team.map((u) =>
+            `<div class="co-user-row"><span class="u-name">${escapeHtml(u.username)}</span><span class="badge ${u.role === "owner" ? "owner" : "employee"}">${roleLabel[u.role] || u.role}</span><span class="count-pill">${u.deviceCount} device${u.deviceCount === 1 ? "" : "s"}</span><button type="button" class="reset-link" data-reset-for="${escapeHtml(u.username)}">Reset password</button></div>
+<form class="reset-form" data-reset-form="${escapeHtml(u.username)}"><input type="password" placeholder="New password (8+ characters)" minlength="8" required><button class="primary" type="submit">Set</button><button type="button" class="cancel">Cancel</button><p class="reset-msg"></p></form>`
+        ).join("") || '<p class="co-empty-users">No users found for this company.</p>';
+        return `<div class="co" data-open="false" data-idx="${i}">
+<div class="co-head" data-toggle="${i}"><svg class="co-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+<span class="co-name">${escapeHtml(c.name)}</span><span class="co-sub">Owner: ${escapeHtml(c.owner)}</span><span class="count-pill">${c.deviceCount} device${c.deviceCount === 1 ? "" : "s"}</span><span class="count-pill">${team.length} user${team.length === 1 ? "" : "s"}</span></div>
+<div class="co-body">${rows}</div>
+</div>`;
+    }).join("")}</div>`;
+
+    body.querySelectorAll("[data-toggle]").forEach((head) => (head.onclick = () => {
+        const co = head.closest(".co");
+        co.dataset.open = co.dataset.open === "true" ? "false" : "true";
+    }));
+
+    body.querySelectorAll("[data-reset-for]").forEach((button) => (button.onclick = (e) => {
+        e.stopPropagation();
+        const form = body.querySelector(`[data-reset-form="${CSS.escape(button.dataset.resetFor)}"]`);
+        form.classList.toggle("open");
+        if (form.classList.contains("open")) form.querySelector("input").focus();
+    }));
+    body.querySelectorAll(".reset-form .cancel").forEach((button) => (button.onclick = (e) => {
+        e.stopPropagation();
+        button.closest(".reset-form").classList.remove("open");
+    }));
+    body.querySelectorAll(".reset-form").forEach((form) => {
+        form.onclick = (e) => e.stopPropagation();
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const input = form.querySelector("input");
+            const msg = form.querySelector(".reset-msg");
+            const button = form.querySelector("button.primary");
+            button.disabled = true;
+            const r = await send("/api/admin/reset-password", { username: form.dataset.resetForm, password: input.value });
+            button.disabled = false;
+            msg.textContent = r.message;
+            msg.className = "reset-msg " + (r.ok ? "ok" : "err");
+            if (r.ok) input.value = "";
+        };
+    });
+}
+
+document.getElementById("portal-url").textContent = location.origin + "/";
+document.getElementById("logout").onclick = () => location.assign("/logout");
+document.getElementById("create-company").onsubmit = async (e) => {
+    e.preventDefault();
+    const result = document.getElementById("create-result");
+    const button = e.target.querySelector("button.primary");
+    button.disabled = true;
+    result.className = "result";
+    result.textContent = "";
+    const r = await send("/api/admin/create-company", Object.fromEntries(new FormData(e.target)));
+    button.disabled = false;
+    result.textContent = r.message;
+    result.className = "result " + (r.ok ? "ok" : "err");
+    if (r.ok) { e.target.reset(); loadCompanies(); }
+};
+
+(async () => {
+    const me = await send("/api/admin/me");
+    document.getElementById("who").textContent = me.username;
+    document.getElementById("who-avatar").textContent = (me.username[0] || "?").toUpperCase();
+    loadCompanies();
+})();
+</script>
+</body>
+</html>
