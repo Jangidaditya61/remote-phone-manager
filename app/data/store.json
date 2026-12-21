@@ -1,0 +1,27 @@
+{
+  "companies": {
+    "c-7cdfa3cc": {
+      "name": "aditya",
+      "createdAt": 1797574162034
+    }
+  },
+  "users": {
+    "admin": {
+      "username": "Admin",
+      "role": "super",
+      "companyId": null,
+      "devices": [],
+      "salt": "7d8a4bf35d0fd169f730f586fdf6f377",
+      "hash": "da43c0dc7bfd78816832d29e6713b131230baf09ef9af67bb2d7c73f54df63fe"
+    },
+    "aditya": {
+      "username": "aditya",
+      "role": "owner",
+      "companyId": "c-7cdfa3cc",
+      "devices": [],
+      "salt": "b3829ca1e202d132672a0b3ea6fa34f2",
+      "hash": "760726457f2ec70d86fcaf56e1ec1629db76b218179099bb0b1f160bc1f955d3"
+    }
+  },
+  "devices": {}
+}

@@ -44,6 +44,43 @@
         input.value = "";
         alert(r.message);
     };
+    // Auto-detects a phone that's plugged in (or already Wi-Fi connected) but not
+    // yet added to this company, so an owner never has to type an address for the
+    // simple case - just plug in, allow the prompt on the phone, then tap one button.
+    const detect = make("div", { className: "ui-detect", hidden: true });
+    detect.innerHTML = `<span class="ui-detect-icon">\u{1F4F1}</span><span class="ui-detect-text"></span>
+<button type="button" class="ui-detect-add">Add this phone</button>
+<button type="button" class="ui-detect-dismiss" aria-label="Dismiss">\u2715</button>`;
+    const dismissed = new Set();
+    let detectBusy = false;
+    async function checkForNewDevice() {
+        if (me.role === "member" || detectBusy) return;
+        detectBusy = true;
+        try {
+            const r = await send("/api/admin/unclaimed");
+            const found = (r.devices || []).find((d) => !dismissed.has(d.id));
+            if (!found) { detect.hidden = true; return; }
+            detect.dataset.id = found.id;
+            detect.querySelector(".ui-detect-text").textContent = `New phone found: ${found.name || found.id} - not added to your company yet.`;
+            detect.hidden = false;
+        } catch {
+            // Quietly skip this round; the next poll tries again.
+        } finally {
+            detectBusy = false;
+        }
+    }
+    detect.querySelector(".ui-detect-add").onclick = async () => {
+        const id = detect.dataset.id;
+        detect.querySelector(".ui-detect-add").disabled = true;
+        const r = await send("/api/admin/claim", { id });
+        detect.querySelector(".ui-detect-add").disabled = false;
+        if (r.ok) { detect.hidden = true; loadMyDevices(); } else alert(r.message);
+    };
+    detect.querySelector(".ui-detect-dismiss").onclick = () => {
+        dismissed.add(detect.dataset.id);
+        detect.hidden = true;
+    };
+
     const bar = make("div", { className: "ui-bar" });
     const search = make("input", { type: "search", placeholder: "Search phones", ariaLabel: "Search phones", hidden: true });
     const count = make("span", { className: "ui-count", role: "status" });
@@ -326,6 +363,7 @@ ${unclaimedDevices.map((d) => `<tr><td>${escapeHtml(d.name || d.id)}<br><small>$
         // The stream and file pages keep the whole screen.
         const full = /^#!/.test(location.hash) || document.body.classList.contains("stream");
         header.hidden = bar.hidden = full;
+        if (full) detect.hidden = true;
         document.body.classList.toggle("ui-has-header", !full);
         const phones = [...document.querySelectorAll(".device-list .device")];
         const query = search.value.trim().toLowerCase();
@@ -343,11 +381,12 @@ ${unclaimedDevices.map((d) => `<tr><td>${escapeHtml(d.name || d.id)}<br><small>$
     });
     new MutationObserver(rename).observe(document.body, { childList: true, subtree: true });
     search.oninput = refresh;
-    document.body.append(header, bar, help, manage);
+    document.body.append(header, bar, help, manage, detect);
     addEventListener("hashchange", refresh);
     setInterval(refresh, 1000);
+    setInterval(checkForNewDevice, 4000);
     rename();
     refresh();
-    loadMe();
+    loadMe().then(checkForNewDevice);
     loadMyDevices();
 })();

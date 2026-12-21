@@ -31,7 +31,26 @@ button:not(:disabled), .md-menu-item, .md-link-row { cursor: pointer; }
 body.ui-has-header { box-sizing: border-box; padding-top: 64px; --link-color: var(--ui-accent); }
 .ui-header, .ui-bar, .ui-help, .ui-header button, .ui-bar input, .ui-help button { font-family: "Inter", system-ui, "Segoe UI", sans-serif; font-size: 14px; }
 .ui-header { position: fixed; inset: 0 0 auto 0; height: 64px; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 22px; color: #fff; background: linear-gradient(120deg, var(--ui-accent), color-mix(in srgb, var(--ui-accent) 75%, #0b1f38)); box-shadow: var(--ui-shadow-sm); }
-.ui-header[hidden], .ui-bar[hidden], .ui-bar [hidden], .ui-help [hidden], .ui-filtered { display: none !important; }
+.ui-header[hidden], .ui-bar[hidden], .ui-bar [hidden], .ui-help [hidden], .ui-filtered, .ui-detect[hidden] { display: none !important; }
+
+.ui-detect {
+  position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 45;
+  display: flex; align-items: center; gap: 12px; max-width: min(92vw, 520px);
+  padding: 12px 16px; border-radius: var(--ui-radius-md); background: #fff;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 30%, #e2e8f0);
+  box-shadow: var(--ui-shadow-md); font-family: "Inter", system-ui, "Segoe UI", sans-serif; font-size: 14px;
+  animation: ui-detect-in .25s ease;
+}
+@keyframes ui-detect-in { from { opacity: 0; transform: translateX(-50%) translateY(-8px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.ui-detect-icon { font-size: 20px; line-height: 1; }
+.ui-detect-text { flex: 1; color: #1e293b; line-height: 1.4; }
+.ui-detect-add { background: var(--ui-accent); color: #fff; border: none; border-radius: var(--ui-radius-sm); padding: 8px 14px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: filter .15s, transform .1s; }
+.ui-detect-add:hover:not(:disabled) { filter: brightness(1.1); }
+.ui-detect-add:active:not(:disabled) { transform: scale(.96); }
+.ui-detect-add:disabled { opacity: .6; cursor: default; }
+.ui-detect-dismiss { background: transparent; border: none; color: #94a3b8; font-size: 15px; line-height: 1; cursor: pointer; padding: 4px; border-radius: 50%; transition: background .15s, color .15s; }
+.ui-detect-dismiss:hover { background: #f1f5f9; color: #475569; }
+@media (max-width: 560px) { .ui-detect { top: 68px; flex-wrap: wrap; } .ui-detect-text { flex-basis: 100%; } }
 .ui-brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
 .ui-logo, .ui-avatar { display: inline-grid; place-items: center; width: 34px; height: 34px; background: #fff; color: var(--ui-accent); font-size: 13px; font-weight: 800; }
 .ui-logo { border-radius: var(--ui-radius-sm); }
