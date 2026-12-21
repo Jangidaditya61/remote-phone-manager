@@ -379,13 +379,19 @@ ${unclaimedDevices.map((d) => `<tr><td>${escapeHtml(d.name || d.id)}<br><small>$
     const rename = () => document.querySelectorAll(".tracker-name").forEach((n) => {
         if (n.textContent !== "My Android Devices") n.textContent = "My Android Devices";
     });
-    new MutationObserver(rename).observe(document.body, { childList: true, subtree: true });
+    // So typing with a laptop/PC keyboard works the moment a stream opens,
+    // instead of making the user find and tick "Capture keyboard" themselves.
+    const autoKeyboard = () => document.querySelectorAll('a[href*="action=stream"]').forEach((a) => {
+        if (!a.href.includes("captureKeyboard=")) a.href += "&captureKeyboard=true";
+    });
+    new MutationObserver(() => { rename(); autoKeyboard(); }).observe(document.body, { childList: true, subtree: true });
     search.oninput = refresh;
     document.body.append(header, bar, help, manage, detect);
     addEventListener("hashchange", refresh);
     setInterval(refresh, 1000);
     setInterval(checkForNewDevice, 4000);
     rename();
+    autoKeyboard();
     refresh();
     loadMe().then(checkForNewDevice);
     loadMyDevices();
