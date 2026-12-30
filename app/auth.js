@@ -152,7 +152,7 @@ html[data-theme="dark"] p.error { background: #3a1414; border-color: #5c1f1f; }
     <h2>Manage every connected phone from one secure place.</h2>
     <p>Screen mirroring, device control and team access, organised by company and role.</p>
   </div>
-  <div class="foot">&copy; ${new Date().getFullYear()} Phone Control. Created by Aditya Jangid. Internal use only.</div>
+  <div class="foot">&copy; ${new Date().getFullYear()} Phone Control. Created by Aditya Jangid.</div>
 </div>
 <div class="form-panel">
 <form class="card" method="post" action="${door.action}" id="signin-form">
