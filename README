@@ -1,0 +1,26 @@
+# Phone Control: Remote Phone Manager
+
+A self-hosted web app for viewing and controlling Android phones from a browser. Companies can share phones with staff and choose who can open each one.
+
+## Features
+- Live phone screen with mouse and keyboard control
+- Connect by USB, Wi-Fi address or QR code (Android 11+)
+- Detects newly connected phones and reconnects paired ones
+- Three roles: provider, company owner and team member
+- Per-phone access for each team member
+- Remote unlock, without saving the PIN, password or pattern
+- Passwords stored as salted scrypt hashes
+
+## Tech stack
+Node.js, JavaScript, WebSocket, HTML/CSS, Python (launcher), ADB, scrcpy
+
+## Run it (Windows)
+1. Install Python and Node.js 22 or newer.
+2. Download or clone this repository.
+3. Double-click `Start ws-scrcpy-plus.bat`.
+4. Open http://localhost:8001
+
+Use it on a trusted network, and only with phones you own or have permission to control.
+
+## Credits
+Created by Aditya Jangid. Built on [ws-scrcpy](https://github.com/NetrisTV/ws-scrcpy) (MIT) and [scrcpy](https://github.com/Genymobile/scrcpy) (Apache 2.0).
